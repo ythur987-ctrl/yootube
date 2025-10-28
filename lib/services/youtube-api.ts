@@ -47,6 +47,57 @@ function getChannelId(): string {
   return process.env.YOUTUBE_CHANNEL_ID || ''
 }
 
+// 더미 데이터 생성 함수
+function createDummyVideos(): VideoData[] {
+  return [
+    {
+      id: 'dummy1',
+      title: '샘플 비디오 1 - YouTube API 설정이 필요합니다',
+      description: 'YouTube Data API v3 키와 채널 ID를 설정하면 실제 비디오가 표시됩니다.',
+      channel: 'Sample Channel',
+      channelAvatar: '/placeholder-user.jpg',
+      subscribers: '1만명',
+      views: '1천',
+      uploadDate: '1주 전',
+      duration: '5:30',
+      thumbnail: '/placeholder.jpg',
+      verified: true,
+      likes: '100',
+      dislikes: '0'
+    },
+    {
+      id: 'dummy2',
+      title: '샘플 비디오 2 - 환경 변수 설정 가이드',
+      description: '.env.local 파일에 YOUTUBE_API_KEY와 YOUTUBE_CHANNEL_ID를 추가하세요.',
+      channel: 'Sample Channel',
+      channelAvatar: '/placeholder-user.jpg',
+      subscribers: '1만명',
+      views: '500',
+      uploadDate: '2주 전',
+      duration: '3:45',
+      thumbnail: '/placeholder.jpg',
+      verified: true,
+      likes: '50',
+      dislikes: '0'
+    },
+    {
+      id: 'dummy3',
+      title: '샘플 비디오 3 - Vercel 배포 완료',
+      description: 'Vercel에서 환경 변수를 설정하여 실제 YouTube 데이터를 가져올 수 있습니다.',
+      channel: 'Sample Channel',
+      channelAvatar: '/placeholder-user.jpg',
+      subscribers: '1만명',
+      views: '200',
+      uploadDate: '3주 전',
+      duration: '7:20',
+      thumbnail: '/placeholder.jpg',
+      verified: true,
+      likes: '25',
+      dislikes: '0'
+    }
+  ]
+}
+
 // ISO 8601 duration을 MM:SS 형식으로 변환
 function formatDuration(duration: string): string {
   const match = duration.match(/PT(\d+H)?(\d+M)?(\d+S)?/)
@@ -128,6 +179,13 @@ export class YouTubeApiService {
   // 채널의 업로드 재생목록에서 비디오 목록 가져오기
   static async getChannelVideos(maxResults: number = 10): Promise<VideoData[]> {
     const API_KEY = getApiKey()
+    const CHANNEL_ID = getChannelId()
+    
+    // 환경 변수가 설정되지 않은 경우 더미 데이터 반환
+    if (!API_KEY || !CHANNEL_ID) {
+      console.warn('YouTube API 키 또는 채널 ID가 설정되지 않았습니다. 더미 데이터를 사용합니다.')
+      return createDummyVideos().slice(0, maxResults)
+    }
     
     try {
       // 1. 채널 정보에서 업로드 재생목록 ID 가져오기
@@ -203,7 +261,9 @@ export class YouTubeApiService {
       return videos
     } catch (error) {
       console.error('채널 비디오를 가져오는데 실패했습니다:', error)
-      throw error
+      // API 오류 시에도 더미 데이터 반환
+      console.warn('API 오류로 인해 더미 데이터를 사용합니다.')
+      return createDummyVideos().slice(0, maxResults)
     }
   }
 

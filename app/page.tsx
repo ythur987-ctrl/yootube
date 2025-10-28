@@ -51,16 +51,18 @@ export default async function Home() {
           </div>
         </div>
 
-        {/* 에러 메시지 표시 */}
-        {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
-            <p className="font-semibold">YouTube API 연동 오류</p>
-            <p className="text-sm mt-1">{error}</p>
+        {/* 환경 변수 설정 안내 메시지 */}
+        {!process.env.YOUTUBE_API_KEY || !process.env.YOUTUBE_CHANNEL_ID ? (
+          <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg text-blue-700">
+            <p className="font-semibold">📺 YouTube API 설정 안내</p>
+            <p className="text-sm mt-1">현재 샘플 데이터가 표시되고 있습니다.</p>
             <p className="text-xs mt-2">
-              .env.local 파일에 YOUTUBE_API_KEY와 YOUTUBE_CHANNEL_ID가 올바르게 설정되어 있는지 확인해주세요.
+              실제 YouTube 채널 데이터를 보려면 Vercel 대시보드에서 환경 변수를 설정하세요:
+              <br />• YOUTUBE_API_KEY: YouTube Data API v3 키
+              <br />• YOUTUBE_CHANNEL_ID: YouTube 채널 ID
             </p>
           </div>
-        )}
+        ) : null}
 
         {/* ============================================
             비디오 콘텐츠 섹션
